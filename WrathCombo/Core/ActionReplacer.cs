@@ -106,10 +106,6 @@ internal sealed class ActionReplacer : IDisposable
             if (FilteredCombos is null)
                 UpdateFilteredCombos();
 
-            // Bail if not wanting to replace actions in this manner
-            if (!Player.Available)
-                return OriginalHook(actionID);
-
             // Only refresh every so often
             if (!EzThrottler.Throttle("Actions" + actionID,
                     Service.Configuration.Throttle))
@@ -137,9 +133,6 @@ internal sealed class ActionReplacer : IDisposable
         try
         {
             if (ClassLocked() ||
-                Player.Object is null ||
-                !GenericHelpers.IsScreenReady() ||
-                !Svc.ClientState.IsLoggedIn ||
                 (DisabledJobsPVE.Any(x => x == Player.Job) && !Svc.ClientState.IsPvP) ||
                 (DisabledJobsPVP.Any(x => x == Player.Job) && Svc.ClientState.IsPvP))
                 return OriginalHook(actionID);
@@ -233,13 +226,11 @@ internal sealed class ActionReplacer : IDisposable
                 // Job Specific - Match against the upgraded job
                 _ => presetData.JobInfo.Job == upgradedJob
             };
-        });
-
-        var filteredCombos = FilteredCombos as CustomCombo[] ?? FilteredCombos.ToArray();
+        }).ToList();
 
         Svc.Log.Debug(
-            $"Now running {filteredCombos.Length} combos\n" +
-            string.Join("\n", filteredCombos.Select(x => x.Preset.Attributes().Name)));
+            $"Now running {FilteredCombos.Count()} combos\n" +
+            string.Join("\n", FilteredCombos.Select(x => x.Preset.Attributes().Name)));
     }
 
     #endregion
